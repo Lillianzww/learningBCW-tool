@@ -1,0 +1,1032 @@
+<!--
+  行为干预设计助手 | BCW Behaviour Change Intervention Designer
+  Copyright (c) 2026 Lillianzww
+  https://github.com/Lillianzww/learningBCW-tool
+
+  本工具的代码实现、界面设计及中文本土化内容基于 MIT License 开放使用。
+  使用、修改或分发时须保留本声明及以下学术引用信息。
+  详见仓库根目录 LICENSE 文件。
+
+  ---- 学术框架引用 ----
+
+  本工具所使用的理论框架版权归原作者所有，本工具对框架本身不主张任何权利：
+
+  · BCW & COM-B:
+    Michie, S., van Stralen, M.M. & West, R. (2011).
+    Implementation Science, 6, 42.
+    https://doi.org/10.1186/1748-5908-6-42
+
+  · BCTTv1:
+    Michie, S. et al. (2013).
+    Annals of Behavioral Medicine, 46(1), 81-95.
+    https://doi.org/10.1007/s12160-013-9486-6
+
+  · TDF:
+    Atkins, L. et al. (2017).
+    Implementation Science, 12, 77.
+    https://doi.org/10.1186/s13012-017-0605-9
+
+  · BCW Book:
+    Michie, S., Atkins, L. & West, R. (2014).
+    The Behaviour Change Wheel: A Guide to Designing Interventions.
+    Silverback Publishing.
+
+  本工具为独立开发，与 UCL 行为改变中心无任何隶属、认可或合作关系。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>行为干预设计助手（基于 BCW 框架）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e17;--bg2:#111827;--bg3:#1e293b;--bg4:#334155;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-glow:rgba(59,130,246,.15);
+  --green:#10b981;--yellow:#f59e0b;--red:#ef4444;--purple:#8b5cf6;--pink:#ec4899;--cyan:#06b6d4;
+  --radius:12px;--shadow:0 4px 24px rgba(0,0,0,.3);
+  --font:'DM Sans','Noto Sans SC',system-ui,sans-serif;
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+a{color:var(--accent2);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+
+/* Layout */
+.app{max-width:960px;margin:0 auto;padding:20px}
+header{text-align:center;padding:40px 20px 30px;border-bottom:1px solid var(--bg3);margin-bottom:30px}
+header h1{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--accent2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--text2);margin-top:8px;font-size:.95rem}
+
+/* Step indicator */
+.steps-bar{display:flex;gap:4px;margin-bottom:30px;padding:0 10px}
+.step-dot{flex:1;height:6px;border-radius:3px;background:var(--bg3);transition:background .3s}
+.step-dot.active{background:var(--accent)}
+.step-dot.done{background:var(--green)}
+.step-label{display:flex;justify-content:space-between;padding:0 10px;margin-bottom:20px;font-size:.75rem;color:var(--text3)}
+
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:24px;margin-bottom:16px;transition:border-color .2s}
+.card:hover{border-color:var(--bg4)}
+.card h2{font-size:1.2rem;font-weight:600;margin-bottom:12px;color:var(--text)}
+.card h3{font-size:1rem;font-weight:600;margin-bottom:8px;color:var(--accent2)}
+.card p,.card li{color:var(--text2);font-size:.9rem;line-height:1.7}
+.card ul{padding-left:20px}
+
+/* Rating */
+.rating-group{margin:12px 0}
+.rating-label{font-size:.85rem;color:var(--text);margin-bottom:8px;display:block;font-weight:500}
+.rating-sub{font-size:.8rem;color:var(--text3);font-weight:400;display:block;margin-top:2px}
+.rating-btns{display:flex;gap:6px;flex-wrap:wrap}
+.rating-btn{padding:6px 14px;border-radius:8px;background:var(--bg3);color:var(--text2);font-size:.8rem;border:1px solid transparent;transition:all .2s}
+.rating-btn:hover{border-color:var(--accent);color:var(--text)}
+.rating-btn.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rating-btn.sel-red{background:var(--red);border-color:var(--red);color:#fff}
+.rating-btn.sel-yellow{background:var(--yellow);border-color:var(--yellow);color:#000}
+.rating-btn.sel-green{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Domain tabs */
+.domain-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.domain-tab{padding:8px 16px;border-radius:8px;background:var(--bg3);color:var(--text2);font-size:.85rem;transition:all .2s}
+.domain-tab:hover{color:var(--text)}
+.domain-tab.active{background:var(--accent);color:#fff}
+.domain-tab .badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:10px;font-size:.7rem;background:rgba(255,255,255,.2)}
+
+/* Results */
+.result-item{background:var(--bg3);border-radius:8px;padding:16px;margin-bottom:10px}
+.result-item h4{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.result-item p{font-size:.85rem;color:var(--text2)}
+.score-bar{height:8px;border-radius:4px;background:var(--bg4);margin-top:8px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px;transition:width .5s}
+.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.75rem;margin:3px 3px 3px 0}
+.tag-red{background:rgba(239,68,68,.15);color:var(--red)}
+.tag-yellow{background:rgba(245,158,11,.15);color:var(--yellow)}
+.tag-green{background:rgba(16,185,129,.15);color:var(--green)}
+.tag-blue{background:rgba(59,130,246,.15);color:var(--accent2)}
+.tag-purple{background:rgba(139,92,246,.15);color:var(--purple)}
+.tag-cyan{background:rgba(6,182,212,.15);color:var(--cyan)}
+
+/* Buttons */
+.btn{padding:10px 24px;border-radius:8px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{background:var(--bg3);color:var(--text2)}
+.btn-secondary:hover{background:var(--bg4);color:var(--text)}
+.btn-group{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* Radar chart (CSS-only simple version) */
+.radar-container{display:flex;justify-content:center;margin:20px 0}
+.bar-chart{width:100%}
+.bar-row{display:flex;align-items:center;margin-bottom:8px}
+.bar-label{width:140px;font-size:.8rem;color:var(--text2);text-align:right;padding-right:12px;flex-shrink:0}
+.bar-track{flex:1;height:24px;background:var(--bg4);border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;transition:width .8s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.7rem;color:#fff;font-weight:600;min-width:30px}
+.bar-fill.negative{background:linear-gradient(90deg,var(--red),#f87171)}
+.bar-fill.neutral{background:linear-gradient(90deg,var(--yellow),#fbbf24)}
+.bar-fill.positive{background:linear-gradient(90deg,var(--green),#34d399)}
+
+/* Mapping table */
+.mapping-table{width:100%;border-collapse:collapse;font-size:.8rem;margin:16px 0}
+.mapping-table th{background:var(--bg3);color:var(--text);padding:10px 12px;text-align:left;font-weight:600;border-bottom:2px solid var(--bg4)}
+.mapping-table td{padding:8px 12px;border-bottom:1px solid var(--bg3);color:var(--text2);vertical-align:top}
+.mapping-table tr:hover td{background:var(--accent-glow)}
+
+/* Collapsible */
+.collapsible-header{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:12px 16px;background:var(--bg3);border-radius:8px;margin-bottom:6px;transition:background .2s}
+.collapsible-header:hover{background:var(--bg4)}
+.collapsible-header h4{font-size:.9rem;font-weight:600;color:var(--text)}
+.collapsible-arrow{color:var(--text3);transition:transform .2s;font-size:.8rem}
+.collapsible-arrow.open{transform:rotate(90deg)}
+.collapsible-body{padding:12px 16px;display:none}
+.collapsible-body.open{display:block}
+
+/* Export */
+.export-box{background:var(--bg3);border-radius:8px;padding:16px;margin:16px 0;font-family:monospace;font-size:.8rem;color:var(--text2);white-space:pre-wrap;max-height:400px;overflow-y:auto;line-height:1.5}
+
+/* Responsive */
+@media(max-width:640px){
+  html{font-size:14px}
+  .app{padding:12px}
+  header{padding:24px 12px 20px}
+  .bar-label{width:100px;font-size:.7rem}
+  .domain-tabs{gap:4px}
+  .domain-tab{padding:6px 10px;font-size:.8rem}
+}
+
+/* Tooltip */
+.tooltip{position:relative;display:inline-block;cursor:help;border-bottom:1px dotted var(--text3)}
+.tooltip .tip-text{visibility:hidden;background:var(--bg4);color:var(--text);padding:8px 12px;border-radius:8px;font-size:.8rem;position:absolute;z-index:10;bottom:125%;left:50%;transform:translateX(-50%);width:260px;box-shadow:var(--shadow);line-height:1.5;opacity:0;transition:opacity .2s}
+.tooltip:hover .tip-text{visibility:visible;opacity:1}
+
+/* Section divider */
+.section-title{font-size:1.1rem;font-weight:600;color:var(--text);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--bg3)}
+
+/* Info box */
+.info-box{background:var(--accent-glow);border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:.85rem;color:var(--text2);line-height:1.6}
+.info-box strong{color:var(--accent2)}
+
+/* Hidden */
+.hidden{display:none!important}
+
+/* Fade in */
+.fade-in{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// ============================================================
+// BCW DATA MODEL
+// ============================================================
+
+const COM_B = [
+  {
+    id: "cap_phys", domain: "Capability", sub: "Physical",
+    name_en: "Physical Capability", name_zh: "身体能力",
+    desc: "个人执行行为所需的身体技能、力量或耐力",
+    prompt: "目标人群是否具备执行该行为的身体技能和体能？",
+    tdf: ["skills", "memory"]
+  },
+  {
+    id: "cap_psych", domain: "Capability", sub: "Psychological",
+    name_en: "Psychological Capability", name_zh: "心理能力",
+    desc: "个人理解和参与必要思维过程的能力，包括知识和认知/行为技能",
+    prompt: "目标人群是否具备执行该行为所需的知识和心理技能？",
+    tdf: ["knowledge", "cognitive_skills", "memory", "behavioural_regulation"]
+  },
+  {
+    id: "opp_phys", domain: "Opportunity", sub: "Physical",
+    name_en: "Physical Opportunity", name_zh: "物理机会",
+    desc: "环境中促进或阻碍行为的因素，包括时间、资源、地点、提示",
+    prompt: "环境是否提供了执行该行为所需的时间、资源和物理条件？",
+    tdf: ["env_context", "resources"]
+  },
+  {
+    id: "opp_social", domain: "Opportunity", sub: "Social",
+    name_en: "Social Opportunity", name_zh: "社会机会",
+    desc: "文化环境中影响行为的社会因素，包括社会规范、人际影响",
+    prompt: "社会环境（同侪、文化规范、组织氛围）是否支持该行为？",
+    tdf: ["social_influences"]
+  },
+  {
+    id: "mot_refl", domain: "Motivation", sub: "Reflective",
+    name_en: "Reflective Motivation", name_zh: "反思性动机",
+    desc: "涉及有意识思考的动机过程，包括计划、评估和信念",
+    prompt: "目标人群是否有意识地认为该行为是重要的、有益的？",
+    tdf: ["social_role", "beliefs_cap", "beliefs_conseq", "intentions", "goals", "optimism"]
+  },
+  {
+    id: "mot_auto", domain: "Motivation", sub: "Automatic",
+    name_en: "Automatic Motivation", name_zh: "自动化动机",
+    desc: "由情绪反应、欲望、冲动和习惯驱动的动机过程",
+    prompt: "目标人群是否有情绪驱动、习惯或本能冲动来执行该行为？",
+    tdf: ["reinforcement", "emotion"]
+  }
+];
+
+const TDF_DOMAINS = [
+  {id:"knowledge", name_en:"Knowledge", name_zh:"知识", desc:"对某一状况或事物的认知或了解"},
+  {id:"skills", name_en:"Skills", name_zh:"技能", desc:"通过练习获得的能力或熟练程度"},
+  {id:"cognitive_skills", name_en:"Cognitive & Interpersonal Skills", name_zh:"认知与人际技能", desc:"思考、推理和人际互动的能力"},
+  {id:"memory", name_en:"Memory, Attention & Decision", name_zh:"记忆、注意力与决策", desc:"保留信息、集中注意力和做出选择的能力"},
+  {id:"behavioural_regulation", name_en:"Behavioural Regulation", name_zh:"行为调节", desc:"管理或改变自身行为的过程"},
+  {id:"social_role", name_en:"Social/Professional Role & Identity", name_zh:"社会/专业角色与认同", desc:"个人在社会和专业环境中的角色认知"},
+  {id:"beliefs_cap", name_en:"Beliefs about Capabilities", name_zh:"能力信念", desc:"对自身执行行为能力的信念"},
+  {id:"beliefs_conseq", name_en:"Beliefs about Consequences", name_zh:"后果信念", desc:"对行为结果的预期和评价"},
+  {id:"intentions", name_en:"Intentions", name_zh:"意图", desc:"做出行为改变的有意识决定"},
+  {id:"goals", name_en:"Goals", name_zh:"目标", desc:"个人设定的行为目标和优先级"},
+  {id:"optimism", name_en:"Optimism", name_zh:"乐观", desc:"对结果的积极预期"},
+  {id:"reinforcement", name_en:"Reinforcement", name_zh:"强化", desc:"增加行为发生概率的奖励或惩罚"},
+  {id:"emotion", name_en:"Emotion", name_zh:"情绪", desc:"影响行为的情绪反应和情感状态"},
+  {id:"env_context", name_en:"Environmental Context & Resources", name_zh:"环境与资源", desc:"影响行为的物理环境和可用资源"},
+  {id:"resources", name_en:"Resources", name_zh:"资源", desc:"执行行为所需的物质和时间资源"},
+  {id:"social_influences", name_en:"Social Influences", name_zh:"社会影响", desc:"来自他人的压力、支持或规范"}
+];
+
+const INTERVENTION_FUNCTIONS = [
+  {id:"education", name_en:"Education", name_zh:"教育", desc:"增加知识或理解", color:"var(--accent2)",
+   comb:["cap_phys","cap_psych","mot_refl","mot_auto"]},
+  {id:"persuasion", name_en:"Persuasion", name_zh:"说服", desc:"通过沟通引发积极或消极情感以刺激行动", color:"var(--purple)",
+   comb:["mot_refl","mot_auto"]},
+  {id:"incentivisation", name_en:"Incentivisation", name_zh:"激励", desc:"创造对行为结果的期望", color:"var(--green)",
+   comb:["mot_refl","mot_auto"]},
+  {id:"coercion", name_en:"Coercion", name_zh:"强制", desc:"通过创造对惩罚或代价的预期来降低不良行为", color:"var(--red)",
+   comb:["mot_refl","mot_auto"]},
+  {id:"training", name_en:"Training", name_zh:"培训", desc:"传授技能", color:"var(--cyan)",
+   comb:["cap_phys","cap_psych"]},
+  {id:"restriction", name_en:"Restriction", name_zh:"限制", desc:"通过规则减少从事竞争行为的机会", color:"var(--yellow)",
+   comb:["opp_phys","opp_social"]},
+  {id:"env_restructuring", name_en:"Environmental Restructuring", name_zh:"环境重构", desc:"改变物理或社会环境", color:"#f97316",
+   comb:["opp_phys","opp_social","mot_auto"]},
+  {id:"modelling", name_en:"Modelling", name_zh:"示范", desc:"提供可模仿的行为榜样", color:"var(--pink)",
+   comb:["cap_psych","mot_refl","mot_auto"]},
+  {id:"enablement", name_en:"Enablement", name_zh:"赋能", desc:"通过减少障碍或增加手段来增加能力或机会", color:"#14b8a6",
+   comb:["cap_phys","cap_psych","opp_phys","opp_social","mot_refl","mot_auto"]}
+];
+
+const POLICY_CATEGORIES = [
+  {id:"communication", name_en:"Communication/Marketing", name_zh:"沟通/营销", desc:"使用印刷、电子、电话或广播媒体",
+   ifs:["education","persuasion","incentivisation","coercion"]},
+  {id:"guidelines", name_en:"Guidelines", name_zh:"指南", desc:"创建记录推荐实践的文件",
+   ifs:["education","enablement","restriction"]},
+  {id:"fiscal", name_en:"Fiscal Measures", name_zh:"财政措施", desc:"使用税收系统降低或增加行为的财务成本",
+   ifs:["incentivisation","coercion"]},
+  {id:"regulation", name_en:"Regulation", name_zh:"法规", desc:"建立规则或原则",
+   ifs:["restriction","coercion","env_restructuring"]},
+  {id:"legislation", name_en:"Legislation", name_zh:"立法", desc:"制定或修改法律",
+   ifs:["restriction","coercion","env_restructuring"]},
+  {id:"env_planning", name_en:"Environmental/Social Planning", name_zh:"环境/社会规划", desc:"设计和控制物理或社会环境",
+   ifs:["env_restructuring","restriction","enablement"]},
+  {id:"service_provision", name_en:"Service Provision", name_zh:"服务提供", desc:"提供服务",
+   ifs:["education","training","enablement","modelling"]}
+];
+
+const BCT_GROUPS = [
+  {id:"g1", name:"Goals & Planning 目标与规划", bcts:[
+    {id:"1.1",name:"Goal setting (behavior)",name_zh:"目标设定（行为）",def:"设定或同意一个以行为为定义的目标"},
+    {id:"1.2",name:"Problem solving",name_zh:"问题解决",def:"分析影响行为的因素并选择策略克服障碍"},
+    {id:"1.3",name:"Goal setting (outcome)",name_zh:"目标设定（结果）",def:"设定或同意一个以行为结果为定义的目标"},
+    {id:"1.4",name:"Action planning",name_zh:"行动计划",def:"详细计划何时、何地、如何执行行为"},
+    {id:"1.5",name:"Review behavior goal(s)",name_zh:"回顾行为目标",def:"回顾并调整行为目标"},
+    {id:"1.7",name:"Review outcome goal(s)",name_zh:"回顾结果目标",def:"回顾并调整结果目标"},
+    {id:"1.8",name:"Behavioral contract",name_zh:"行为契约",def:"创建书面行为承诺"},
+    {id:"1.9",name:"Commitment",name_zh:"承诺",def:"要求对行为做出明确承诺"}
+  ]},
+  {id:"g2", name:"Feedback & Monitoring 反馈与监测", bcts:[
+    {id:"2.2",name:"Feedback on behaviour",name_zh:"行为反馈",def:"监测并提供关于行为表现的反馈"},
+    {id:"2.3",name:"Self-monitoring of behaviour",name_zh:"行为自我监测",def:"建立自我监测行为的方法"},
+    {id:"2.4",name:"Self-monitoring of outcome(s)",name_zh:"结果自我监测",def:"建立自我监测行为结果的方法"},
+    {id:"2.7",name:"Feedback on outcome(s)",name_zh:"结果反馈",def:"提供关于行为结果的反馈"}
+  ]},
+  {id:"g3", name:"Social Support 社会支持", bcts:[
+    {id:"3.1",name:"Social support (unspecified)",name_zh:"社会支持（一般）",def:"建议寻求社会支持"},
+    {id:"3.2",name:"Social support (practical)",name_zh:"社会支持（实际）",def:"建议寻求实际帮助"},
+    {id:"3.3",name:"Social support (emotional)",name_zh:"社会支持（情感）",def:"建议寻求情感支持"}
+  ]},
+  {id:"g4", name:"Shaping Knowledge 塑造知识", bcts:[
+    {id:"4.1",name:"Instruction on how to perform",name_zh:"行为执行指导",def:"告知如何执行行为"},
+    {id:"4.2",name:"Information about antecedents",name_zh:"前因信息",def:"提供关于行为前因的信息"},
+    {id:"4.4",name:"Behavioral experiments",name_zh:"行为实验",def:"收集和评估行为实验的数据"}
+  ]},
+  {id:"g5", name:"Natural Consequences 自然后果", bcts:[
+    {id:"5.1",name:"Info about health consequences",name_zh:"健康后果信息",def:"提供行为对健康的影响信息"},
+    {id:"5.3",name:"Info about social consequences",name_zh:"社会后果信息",def:"提供行为的社会和环境后果信息"},
+    {id:"5.5",name:"Anticipated regret",name_zh:"预期后悔",def:"引导想像不执行行为后的后悔感"}
+  ]},
+  {id:"g6", name:"Comparison of Behaviour 行为比较", bcts:[
+    {id:"6.1",name:"Demonstration of the behavior",name_zh:"行为示范",def:"提供可观察的行为示范"},
+    {id:"6.2",name:"Social comparison",name_zh:"社会比较",def:"引导与他人行为进行比较"},
+    {id:"6.3",name:"Info about others' approval",name_zh:"他人认可信息",def:"提供他人对该行为的认可信息"}
+  ]},
+  {id:"g7", name:"Associations 联想", bcts:[
+    {id:"7.1",name:"Prompts/cues",name_zh:"提示/线索",def:"引入环境或社会提示以触发行为"},
+    {id:"7.8",name:"Associative learning",name_zh:"联想学习",def:"建立行为与刺激之间的联结"}
+  ]},
+  {id:"g8", name:"Repetition & Substitution 重复与替代", bcts:[
+    {id:"8.1",name:"Behavioral practice/rehearsal",name_zh:"行为练习/排练",def:"提示练习和重复行为"},
+    {id:"8.2",name:"Behavior substitution",name_zh:"行为替代",def:"用替代行为取代不良行为"},
+    {id:"8.3",name:"Habit formation",name_zh:"习惯养成",def:"提示在相同情境中重复行为以建立习惯"},
+    {id:"8.7",name:"Graded tasks",name_zh:"分级任务",def:"设置逐步增加难度的任务"}
+  ]},
+  {id:"g9", name:"Comparison of Outcomes 结果比较", bcts:[
+    {id:"9.1",name:"Credible source",name_zh:"可信来源",def:"由可信来源支持该行为"},
+    {id:"9.2",name:"Pros and cons",name_zh:"利弊分析",def:"建议比较行为改变的利弊"}
+  ]},
+  {id:"g10", name:"Reward & Threat 奖励与威胁", bcts:[
+    {id:"10.1",name:"Material incentive (behavior)",name_zh:"物质激励（行为）",def:"告知执行行为将获得物质奖励"},
+    {id:"10.3",name:"Non-specific reward",name_zh:"非特定奖励",def:"安排执行行为后的奖励"},
+    {id:"10.4",name:"Social reward",name_zh:"社会奖励",def:"安排社会奖励以强化行为"}
+  ]},
+  {id:"g11", name:"Regulation 调节", bcts:[
+    {id:"11.2",name:"Reduce negative emotions",name_zh:"减少负面情绪",def:"建议减少负面情绪以促进行为"},
+    {id:"11.3",name:"Conserving mental resources",name_zh:"节约心理资源",def:"建议减少认知负担"}
+  ]},
+  {id:"g12", name:"Antecedents 前因", bcts:[
+    {id:"12.1",name:"Restructuring physical environment",name_zh:"重构物理环境",def:"改变物理环境以促进行为"},
+    {id:"12.2",name:"Restructuring social environment",name_zh:"重构社会环境",def:"改变社会环境以促进行为"},
+    {id:"12.5",name:"Adding objects to environment",name_zh:"添加环境物品",def:"在环境中添加促进行为的物品"}
+  ]},
+  {id:"g13", name:"Identity 身份认同", bcts:[
+    {id:"13.1",name:"Identification as role model",name_zh:"角色模范认同",def:"告知个人的行为可能成为他人榜样"},
+    {id:"13.2",name:"Framing/reframing",name_zh:"框架/重构",def:"建议以不同方式思考行为"},
+    {id:"13.5",name:"Identity associated with change",name_zh:"与改变相关的身份",def:"建议构建与改变行为一致的身份认同"}
+  ]},
+  {id:"g15", name:"Self-belief 自我信念", bcts:[
+    {id:"15.1",name:"Verbal persuasion about capability",name_zh:"能力言语说服",def:"告知个人有能力成功执行行为"},
+    {id:"15.3",name:"Focus on past success",name_zh:"聚焦过去成功",def:"建议回忆过去成功经验"},
+    {id:"15.4",name:"Self-talk",name_zh:"自我对话",def:"提示使用积极的自我对话"}
+  ]}
+];
+
+// IF -> BCT mapping (which BCT groups are most relevant to each IF)
+const IF_BCT_MAP = {
+  education: ["g4","g5","g9"],
+  persuasion: ["g5","g6","g9","g13"],
+  incentivisation: ["g10"],
+  coercion: ["g10"],
+  training: ["g2","g4","g8"],
+  restriction: ["g7","g12"],
+  env_restructuring: ["g7","g12"],
+  modelling: ["g6"],
+  enablement: ["g1","g2","g3","g8","g11","g15"]
+};
+
+// Medical affairs use cases
+const MED_AFFAIRS_CASES = {
+  education: {scenario:"学术研讨会 / 指南解读会 / CME 继续教育项目", tools:"腾讯会议/ZOOM + 问卷星(会后考核) + 医脉通/丁香园(内容发布)"},
+  persuasion: {scenario:"KOL 学术背书 / 真实世界患者案例分享 / 学术壁报与卫星会", tools:"微信公众号 + 医学界/丁香园(学术传播) + Canva(海报设计)"},
+  incentivisation: {scenario:"IIT/ISS 研究者发起研究 / CME 学分认证 / 学术基金项目", tools:"公司合规审批系统 + CRM(项目管理) + 问卷星(效果评估)"},
+  coercion: {scenario:"DRG/DIP 支付约束 / 医保目录与限定条件 / 抗菌药物分级管理", tools:"医院 HIS 系统(处方审核) + 合理用药监测系统(CDSS)"},
+  training: {scenario:"临床技能工作坊 / 手术模拟训练 / 住院医师规范化培训", tools:"腾讯会议(远程) + 问卷星(考核) + 微信群(日常沟通)"},
+  restriction: {scenario:"医保限定支付条件 / 抗菌药物处方权限分级 / 临床路径准入管理", tools:"医院 HIS/EMR 系统(处方权限控制) + CDSS(适应症审核与拦截)"},
+  env_restructuring: {scenario:"临床路径嵌入 EMR / 电子处方智能提醒 / 诊疗流程优化", tools:"医院 HIS/EMR 系统(路径管理) + CDSS(处方提醒) + 企业微信(科室协作)"},
+  modelling: {scenario:"标杆医院参访 / 手术直播示教 / MDT 多学科病例讨论", tools:"医学直播平台(手术示教) + 腾讯会议(MDT讨论) + 丁香园(最佳实践分享)"},
+  enablement: {scenario:"患者随访管理 / 慢病自我管理 / 临床决策支持", tools:"微信小程序(患者端) + 随访管理平台 + CDSS(医生端决策支持)"}
+};
+
+const RATING_OPTIONS = [
+  {value:-2, label:"强障碍", cls:"sel-red"},
+  {value:-1, label:"弱障碍", cls:"sel-red"},
+  {value:0,  label:"中性",   cls:"sel-yellow"},
+  {value:1,  label:"弱促进", cls:"sel-green"},
+  {value:2,  label:"强促进", cls:"sel-green"}
+];
+
+
+// ============================================================
+// APP STATE
+// ============================================================
+const state = {
+  step: 0,
+  caseInfo: {target:"", behavior:"", context:"", population:""},
+  ratings: {},  // COM-B component id -> rating value
+  selectedIFs: [], // intervention function ids
+};
+
+const STEPS = [
+  {label:"案例信息", short:"案例"},
+  {label:"COM-B 评估", short:"COM-B"},
+  {label:"分析结果", short:"结果"},
+  {label:"干预功能", short:"干预"},
+  {label:"BCT 推荐", short:"BCT"},
+  {label:"医学场景", short:"场景"},
+  {label:"报告导出", short:"导出"}
+];
+
+// ============================================================
+// RENDER ENGINE
+// ============================================================
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  app.appendChild(renderHeader());
+  app.appendChild(renderStepBar());
+  const content = document.createElement("div");
+  content.className = "fade-in";
+
+  switch(state.step) {
+    case 0: renderCaseInfo(content); break;
+    case 1: renderCOMBAssessment(content); break;
+    case 2: renderAnalysis(content); break;
+    case 3: renderInterventionFunctions(content); break;
+    case 4: renderBCTRecommendations(content); break;
+    case 5: renderMedicalScenarios(content); break;
+    case 6: renderExport(content); break;
+  }
+  app.appendChild(content);
+  app.appendChild(renderFooterDisclaimer());
+}
+
+function renderFooterDisclaimer() {
+  const footer = document.createElement("footer");
+  footer.style.cssText = "margin-top:40px;padding:20px 24px;background:var(--bg2);border-top:1px solid var(--bg3);border-radius:8px;font-size:.72rem;color:var(--text3);line-height:1.7";
+  footer.innerHTML = `
+    <p style="font-weight:600;margin-bottom:8px;color:var(--text2)">声明与引用</p>
+    <p>本工具为独立开发的学习辅助工具，旨在帮助用户理解和应用行为改变轮（BCW）框架。本工具与 UCL 行为改变中心（Centre for Behaviour Change）及原作者无任何隶属、认可或合作关系。</p>
+    <p style="margin-top:8px">本工具中使用的理论框架和分类体系引用自以下已发表的学术文献：</p>
+    <ul style="margin:6px 0 6px 18px;list-style:disc">
+      <li>Michie, S., Atkins, L. & West, R. (2014). <em>The Behaviour Change Wheel: A Guide to Designing Interventions.</em> Silverback Publishing.</li>
+      <li>Michie, S., van Stralen, M.M. & West, R. (2011). The behaviour change wheel: A new method for characterising and designing behaviour change interventions. <em>Implementation Science</em>, 6, 42.</li>
+      <li>Michie, S. et al. (2013). The behavior change technique taxonomy (v1) of 93 hierarchically clustered techniques: Building an international consensus for the reporting of behavior change interventions. <em>Annals of Behavioral Medicine</em>, 46(1), 81–95.</li>
+      <li>Atkins, L. et al. (2017). A guide to using the Theoretical Domains Framework of behaviour change to investigate implementation problems. <em>Implementation Science</em>, 12, 77.</li>
+    </ul>
+    <p style="margin-top:8px">所有框架名称及相关术语的知识产权归原作者所有。本工具仅用于教育和学习目的。</p>
+    <p style="margin-top:8px">所有用户数据仅存于本地浏览器，不上传任何服务器。</p>`;
+  return footer;
+}
+
+function renderHeader() {
+  const h = document.createElement("header");
+  h.innerHTML = `
+  <h1>行为干预设计助手</h1>
+  <p>BEHAVIOUR CHANGE INTERVENTION DESIGNER</p>
+  <p style="margin-top:6px;font-size:.8rem;color:var(--text3)">by Weiwei Zhang &nbsp;|&nbsp; 公众号：care与你同行</p>
+  <p style="font-size:.72rem;color:var(--text3);margin-top:10px;line-height:1.8">
+    基于 BCW 框架 (Michie et al., 2011, 2014) 与 BCTTv1 (Michie et al., 2013) 构建
+    &nbsp;|&nbsp; COM-B → TDF → 干预功能 → BCTs
+    &nbsp;|&nbsp; 仅供学习参考，不代表原作者官方立场
+    &nbsp;|&nbsp; 所有数据仅存于本地浏览器，不上传任何服务器
+  </p>`;
+  return h;
+}
+
+function renderStepBar() {
+  const wrap = document.createElement("div");
+  const bar = document.createElement("div");
+  bar.className = "steps-bar";
+  STEPS.forEach((s,i) => {
+    const dot = document.createElement("div");
+    dot.className = "step-dot" + (i === state.step ? " active" : i < state.step ? " done" : "");
+    dot.onclick = () => { if(i <= state.step) { state.step = i; render(); }};
+    dot.style.cursor = i <= state.step ? "pointer" : "default";
+    bar.appendChild(dot);
+  });
+  wrap.appendChild(bar);
+  const labels = document.createElement("div");
+  labels.className = "step-label";
+  STEPS.forEach((s,i) => {
+    const sp = document.createElement("span");
+    sp.textContent = s.short;
+    sp.style.color = i === state.step ? "var(--accent2)" : "var(--text3)";
+    sp.style.fontWeight = i === state.step ? "600" : "400";
+    labels.appendChild(sp);
+  });
+  wrap.appendChild(labels);
+  return wrap;
+}
+
+function makeCard(title, bodyFn) {
+  const card = document.createElement("div");
+  card.className = "card";
+  if(title) { const h = document.createElement("h2"); h.textContent = title; card.appendChild(h); }
+  if(bodyFn) bodyFn(card);
+  return card;
+}
+
+function makeBtn(text, cls, onClick) {
+  const b = document.createElement("button");
+  b.className = "btn " + cls;
+  b.textContent = text;
+  b.onclick = onClick;
+  return b;
+}
+
+function navBtns(content) {
+  const g = document.createElement("div");
+  g.className = "btn-group";
+  if(state.step > 0) g.appendChild(makeBtn("← 上一步", "btn-secondary", () => { state.step--; render(); }));
+  if(state.step < STEPS.length - 1) g.appendChild(makeBtn("下一步 →", "btn-primary", () => { state.step++; render(); }));
+  content.appendChild(g);
+}
+
+// ============================================================
+// STEP 0: Case Info
+// ============================================================
+function renderCaseInfo(content) {
+  content.appendChild(makeCard("案例信息", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>使用指南：</strong>请描述您希望改变的目标行为及其背景。BCW 的核心问题是：<em>「谁需要做什么不同的事？」</em>";
+    card.appendChild(info);
+
+    const fields = [
+      {key:"target", label:"目标人群", placeholder:"例如：心内科医生、糖尿病患者、社区护士"},
+      {key:"behavior", label:"目标行为", placeholder:"例如：遵循最新心衰指南处方 SGLT2i、每日监测血糖"},
+      {key:"context", label:"行为情境", placeholder:"例如：三甲医院门诊、社区卫生服务中心、患者居家"},
+      {key:"population", label:"补充说明", placeholder:"例如：目前遵循率约 30%，主要障碍是对新药安全性的顾虑"}
+    ];
+    fields.forEach(f => {
+      const g = document.createElement("div");
+      g.style.marginBottom = "14px";
+      const l = document.createElement("label");
+      l.className = "rating-label";
+      l.textContent = f.label;
+      g.appendChild(l);
+      const inp = document.createElement(f.key === "population" ? "textarea" : "input");
+      inp.type = "text";
+      inp.placeholder = f.placeholder;
+      inp.value = state.caseInfo[f.key] || "";
+      inp.oninput = e => { state.caseInfo[f.key] = e.target.value; };
+      inp.style.cssText = "width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--bg4);background:var(--bg3);color:var(--text);font-size:.9rem;font-family:inherit;resize:vertical";
+      if(f.key === "population") inp.rows = 3;
+      g.appendChild(inp);
+      card.appendChild(g);
+    });
+  }));
+  navBtns(content);
+}
+
+// ============================================================
+// STEP 1: COM-B Assessment
+// ============================================================
+function renderCOMBAssessment(content) {
+  content.appendChild(makeCard("COM-B 行为诊断", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>COM-B 模型：</strong>行为 (Behaviour) = 能力 (Capability) × 机会 (Opportunity) × 动机 (Motivation)。请对每个组件评估其作为障碍或促进因素的程度。";
+    card.appendChild(info);
+
+    COM_B.forEach(comp => {
+      const g = document.createElement("div");
+      g.className = "rating-group";
+      const l = document.createElement("label");
+      l.className = "rating-label";
+      l.innerHTML = `${comp.name_zh} <span style="color:var(--accent2)">${comp.name_en}</span>
+        <span class="rating-sub">${comp.prompt}</span>`;
+      g.appendChild(l);
+
+      const btns = document.createElement("div");
+      btns.className = "rating-btns";
+      RATING_OPTIONS.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "rating-btn" + (state.ratings[comp.id] === opt.value ? " selected " + opt.cls : "");
+        b.textContent = opt.label;
+        b.onclick = () => { state.ratings[comp.id] = opt.value; render(); };
+        btns.appendChild(b);
+      });
+      g.appendChild(btns);
+      card.appendChild(g);
+    });
+  }));
+  navBtns(content);
+}
+
+// ============================================================
+// STEP 2: Analysis Results
+// ============================================================
+function getBarriers() {
+  return COM_B.filter(c => (state.ratings[c.id] || 0) < 0)
+    .sort((a,b) => (state.ratings[a.id]||0) - (state.ratings[b.id]||0));
+}
+function getFacilitators() {
+  return COM_B.filter(c => (state.ratings[c.id] || 0) > 0)
+    .sort((a,b) => (state.ratings[b.id]||0) - (state.ratings[a.id]||0));
+}
+
+function renderAnalysis(content) {
+  // Bar chart
+  content.appendChild(makeCard("COM-B 评估结果", card => {
+    const chart = document.createElement("div");
+    chart.className = "bar-chart";
+    COM_B.forEach(comp => {
+      const val = state.ratings[comp.id] || 0;
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      const label = document.createElement("div");
+      label.className = "bar-label";
+      label.textContent = comp.name_zh;
+      row.appendChild(label);
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      const fill = document.createElement("div");
+      const pct = Math.abs(val) / 2 * 100;
+      fill.className = "bar-fill " + (val < 0 ? "negative" : val > 0 ? "positive" : "neutral");
+      fill.style.width = Math.max(pct, 15) + "%";
+      fill.textContent = val > 0 ? "+" + val : val;
+      track.appendChild(fill);
+      row.appendChild(track);
+      chart.appendChild(row);
+    });
+    card.appendChild(chart);
+  }));
+
+  // Barriers
+  const barriers = getBarriers();
+  if(barriers.length) {
+    content.appendChild(makeCard("识别的障碍 Barriers", card => {
+      barriers.forEach(b => {
+        const item = document.createElement("div");
+        item.className = "result-item";
+        const val = state.ratings[b.id];
+        item.innerHTML = `<h4>${b.name_zh} (${b.name_en})</h4>
+          <p>${b.desc}</p>
+          <span class="tag tag-red">${val === -2 ? "强障碍" : "弱障碍"}</span>
+          <span class="tag tag-blue">${b.domain} — ${b.sub}</span>`;
+        card.appendChild(item);
+      });
+    }));
+  }
+
+  // Facilitators
+  const facilitators = getFacilitators();
+  if(facilitators.length) {
+    content.appendChild(makeCard("促进因素 Facilitators", card => {
+      facilitators.forEach(f => {
+        const item = document.createElement("div");
+        item.className = "result-item";
+        const val = state.ratings[f.id];
+        item.innerHTML = `<h4>${f.name_zh} (${f.name_en})</h4>
+          <p>${f.desc}</p>
+          <span class="tag tag-green">${val === 2 ? "强促进" : "弱促进"}</span>
+          <span class="tag tag-blue">${f.domain} — ${f.sub}</span>`;
+        card.appendChild(item);
+      });
+    }));
+  }
+
+  // TDF mapping
+  content.appendChild(makeCard("TDF 理论域映射", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>TDF (Theoretical Domains Framework)：</strong>将 COM-B 的障碍进一步细化为具体的理论域，帮助精确定位行为改变的切入点。";
+    card.appendChild(info);
+    const barriers = getBarriers();
+    if(!barriers.length) {
+      const p = document.createElement("p");
+      p.textContent = "未识别到障碍，无需 TDF 映射。";
+      p.style.color = "var(--text3)";
+      card.appendChild(p);
+      return;
+    }
+    const tdfIds = new Set();
+    barriers.forEach(b => b.tdf.forEach(t => tdfIds.add(t)));
+    const table = document.createElement("table");
+    table.className = "mapping-table";
+    table.innerHTML = "<thead><tr><th>TDF 理论域</th><th>说明</th><th>来源 COM-B</th></tr></thead>";
+    const tbody = document.createElement("tbody");
+    TDF_DOMAINS.filter(t => tdfIds.has(t.id)).forEach(t => {
+      const sources = barriers.filter(b => b.tdf.includes(t.id)).map(b => b.name_zh).join(", ");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><strong>${t.name_zh}</strong><br><span style="color:var(--text3)">${t.name_en}</span></td><td>${t.desc}</td><td>${sources}</td>`;
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    card.appendChild(table);
+  }));
+
+  navBtns(content);
+}
+
+
+// ============================================================
+// STEP 3: Intervention Functions
+// ============================================================
+function getRecommendedIFs() {
+  const barriers = getBarriers();
+  const barrierIds = new Set(barriers.map(b => b.id));
+  const scores = {};
+  INTERVENTION_FUNCTIONS.forEach(ifn => {
+    const overlap = ifn.comb.filter(c => barrierIds.has(c)).length;
+    scores[ifn.id] = overlap;
+  });
+  return INTERVENTION_FUNCTIONS
+    .map(ifn => ({...ifn, score: scores[ifn.id]}))
+    .sort((a,b) => b.score - a.score);
+}
+
+function renderInterventionFunctions(content) {
+  const ranked = getRecommendedIFs();
+
+  content.appendChild(makeCard("干预功能推荐", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>BCW 的 9 种干预功能：</strong>根据 COM-B 障碍分析结果，系统推荐最相关的干预功能。点击选择您计划使用的干预功能。";
+    card.appendChild(info);
+
+    ranked.forEach(ifn => {
+      const item = document.createElement("div");
+      item.className = "result-item";
+      item.style.cursor = "pointer";
+      item.style.borderLeft = "4px solid " + ifn.color;
+      const isSelected = state.selectedIFs.includes(ifn.id);
+      if(isSelected) item.style.background = "var(--accent-glow)";
+
+      const relevance = ifn.score > 0 ? `<span class="tag tag-green">相关度: ${ifn.score}/${getBarriers().length}</span>` : `<span class="tag tag-yellow">低相关</span>`;
+      const targets = ifn.comb.map(c => COM_B.find(x=>x.id===c)?.name_zh).join(", ");
+
+      item.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+        <h4 style="color:${ifn.color}">${ifn.name_zh} ${ifn.name_en}</h4>
+        <span style="font-size:1.2rem">${isSelected ? "☑" : "☐"}</span>
+      </div>
+      <p>${ifn.desc}</p>
+      <div style="margin-top:6px">${relevance} <span class="tag tag-blue">作用于: ${targets}</span></div>`;
+
+      item.onclick = () => {
+        if(isSelected) state.selectedIFs = state.selectedIFs.filter(x => x !== ifn.id);
+        else state.selectedIFs.push(ifn.id);
+        render();
+      };
+      card.appendChild(item);
+    });
+  }));
+
+  // Policy categories
+  if(state.selectedIFs.length) {
+    content.appendChild(makeCard("相关政策类别", card => {
+      const info = document.createElement("div");
+      info.className = "info-box";
+      info.innerHTML = "<strong>BCW 的 7 种政策类别：</strong>支持所选干预功能实施的政策手段。";
+      card.appendChild(info);
+      const relevantPolicies = POLICY_CATEGORIES.filter(p =>
+        p.ifs.some(i => state.selectedIFs.includes(i))
+      );
+      relevantPolicies.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "result-item";
+        const matchedIFs = p.ifs.filter(i => state.selectedIFs.includes(i))
+          .map(i => INTERVENTION_FUNCTIONS.find(x=>x.id===i)?.name_zh).join(", ");
+        item.innerHTML = `<h4>${p.name_zh} (${p.name_en})</h4><p>${p.desc}</p>
+          <span class="tag tag-purple">支持: ${matchedIFs}</span>`;
+        card.appendChild(item);
+      });
+    }));
+  }
+
+  navBtns(content);
+}
+
+// ============================================================
+// STEP 4: BCT Recommendations
+// ============================================================
+function renderBCTRecommendations(content) {
+  const selectedIFs = state.selectedIFs.length ? state.selectedIFs : getRecommendedIFs().filter(i=>i.score>0).slice(0,3).map(i=>i.id);
+
+  content.appendChild(makeCard("BCT 行为改变技术推荐", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>BCTTv1：</strong>基于所选干预功能，推荐最相关的行为改变技术 (BCTs)。每个 BCT 都是一个可操作的干预组件。";
+    card.appendChild(info);
+
+    const relevantGroupIds = new Set();
+    selectedIFs.forEach(ifId => {
+      (IF_BCT_MAP[ifId] || []).forEach(gId => relevantGroupIds.add(gId));
+    });
+
+    const relevantGroups = BCT_GROUPS.filter(g => relevantGroupIds.has(g.id));
+    if(!relevantGroups.length) {
+      const p = document.createElement("p");
+      p.textContent = "请先在上一步选择干预功能。";
+      p.style.color = "var(--text3)";
+      card.appendChild(p);
+      return;
+    }
+
+    relevantGroups.forEach(group => {
+      const header = document.createElement("div");
+      header.className = "collapsible-header";
+      header.innerHTML = `<h4>${group.name}</h4><span class="collapsible-arrow">▶</span>`;
+      const body = document.createElement("div");
+      body.className = "collapsible-body";
+
+      group.bcts.forEach(bct => {
+        const item = document.createElement("div");
+        item.className = "result-item";
+        const fromIFs = selectedIFs.filter(ifId => (IF_BCT_MAP[ifId]||[]).includes(group.id))
+          .map(ifId => INTERVENTION_FUNCTIONS.find(x=>x.id===ifId));
+        const ifTags = fromIFs.map(i => `<span class="tag tag-cyan">${i.name_zh}</span>`).join("");
+        item.innerHTML = `<h4>${bct.id} ${bct.name_zh}</h4>
+          <p style="color:var(--text3);font-size:.8rem;margin-bottom:4px">${bct.name}</p>
+          <p>${bct.def}</p>
+          <div style="margin-top:6px">${ifTags}</div>`;
+        body.appendChild(item);
+      });
+
+      header.onclick = () => {
+        const arrow = header.querySelector(".collapsible-arrow");
+        arrow.classList.toggle("open");
+        body.classList.toggle("open");
+      };
+      card.appendChild(header);
+      card.appendChild(body);
+    });
+  }));
+
+  navBtns(content);
+}
+
+// ============================================================
+// STEP 5: Medical Scenarios
+// ============================================================
+function renderMedicalScenarios(content) {
+  const selectedIFs = state.selectedIFs.length ? state.selectedIFs : getRecommendedIFs().filter(i=>i.score>0).slice(0,3).map(i=>i.id);
+
+  content.appendChild(makeCard("医学事务应用场景", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>场景化推荐：</strong>将所选干预功能转化为医学事务的具体应用场景和零代码工具建议。";
+    card.appendChild(info);
+
+    selectedIFs.forEach(ifId => {
+      const ifn = INTERVENTION_FUNCTIONS.find(x=>x.id===ifId);
+      const cas = MED_AFFAIRS_CASES[ifId];
+      if(!ifn || !cas) return;
+      const item = document.createElement("div");
+      item.className = "result-item";
+      item.style.borderLeft = "4px solid " + ifn.color;
+      item.innerHTML = `<h4 style="color:${ifn.color}">${ifn.name_zh} ${ifn.name_en}</h4>
+        <p><strong>应用场景：</strong>${cas.scenario}</p>
+        <p><strong>推荐工具：</strong>${cas.tools}</p>`;
+      card.appendChild(item);
+    });
+  }));
+
+  // BCW learning reference
+  content.appendChild(makeCard("BCW 学习资源", card => {
+    const refs = [
+      {title:"BCW 官方网站", url:"https://www.behaviourchangewheel.com/"},
+      {title:"COM-B 原始论文 (Michie et al., 2011)", url:"https://doi.org/10.1186/1748-5908-6-42"},
+      {title:"BCTTv1 论文 (Michie et al., 2013)", url:"https://doi.org/10.1007/s12160-013-9486-6"},
+      {title:"BCIO GitHub", url:"https://github.com/HumanBehaviourChangeProject/ontologies"},
+      {title:"TDF 论文 (Atkins et al., 2017)", url:"https://doi.org/10.1186/s13012-017-0605-9"}
+    ];
+    refs.forEach(r => {
+      const a = document.createElement("div");
+      a.className = "result-item";
+      a.innerHTML = `<a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>`;
+      card.appendChild(a);
+    });
+  }));
+
+  navBtns(content);
+}
+
+// ============================================================
+// STEP 6: Export
+// ============================================================
+function renderExport(content) {
+  const report = generateReport();
+
+  content.appendChild(makeCard("分析报告", card => {
+    const box = document.createElement("div");
+    box.className = "export-box";
+    box.textContent = report;
+    card.appendChild(box);
+
+    const g = document.createElement("div");
+    g.className = "btn-group";
+    g.appendChild(makeBtn("复制报告", "btn-primary", () => {
+      navigator.clipboard.writeText(report).then(() => alert("已复制到剪贴板！"));
+    }));
+    g.appendChild(makeBtn("下载 TXT", "btn-secondary", () => {
+      const blob = new Blob([report], {type:"text/plain;charset=utf-8"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Behaviour-Intervention-Report.txt";
+      a.click();
+    }));
+    card.appendChild(g);
+  }));
+
+  // AI prompt
+  content.appendChild(makeCard("AI 辅助分析提示词", card => {
+    const info = document.createElement("div");
+    info.className = "info-box";
+    info.innerHTML = "<strong>使用方法：</strong>复制以下提示词，贴到 ChatGPT / DeepSeek / Kimi 等 AI 工具中，获取更深入的策略建议。";
+    card.appendChild(info);
+    const prompt = generateAIPrompt();
+    const box = document.createElement("div");
+    box.className = "export-box";
+    box.textContent = prompt;
+    card.appendChild(box);
+    const g = document.createElement("div");
+    g.className = "btn-group";
+    g.appendChild(makeBtn("复制提示词", "btn-primary", () => {
+      navigator.clipboard.writeText(prompt).then(() => alert("已复制到剪贴板！"));
+    }));
+    card.appendChild(g);
+  }));
+
+  navBtns(content);
+}
+
+function generateReport() {
+  const barriers = getBarriers();
+  const facilitators = getFacilitators();
+  const selectedIFs = state.selectedIFs.length ? state.selectedIFs : getRecommendedIFs().filter(i=>i.score>0).slice(0,3).map(i=>i.id);
+
+  let r = "═══════════════════════════════════════\n";
+  r += "  行为干预设计分析报告\n";
+  r += "  （基于 BCW 框架）\n";
+  r += "═══════════════════════════════════════\n\n";
+  r += `日期: ${new Date().toLocaleDateString("zh-CN")}\n\n`;
+
+  r += "【案例信息】\n";
+  r += `目标人群: ${state.caseInfo.target || "未填写"}\n`;
+  r += `目标行为: ${state.caseInfo.behavior || "未填写"}\n`;
+  r += `行为情境: ${state.caseInfo.context || "未填写"}\n`;
+  r += `补充说明: ${state.caseInfo.population || "未填写"}\n\n`;
+
+  r += "【COM-B 评估】\n";
+  COM_B.forEach(c => {
+    const v = state.ratings[c.id] || 0;
+    const label = v <= -2 ? "强障碍" : v === -1 ? "弱障碍" : v === 0 ? "中性" : v === 1 ? "弱促进" : "强促进";
+    r += `  ${c.name_zh} (${c.name_en}): ${label} [${v}]\n`;
+  });
+
+  r += "\n【识别的障碍】\n";
+  if(barriers.length) barriers.forEach(b => { r += `  ▸ ${b.name_zh}: ${b.desc}\n`; });
+  else r += "  无明显障碍\n";
+
+  r += "\n【促进因素】\n";
+  if(facilitators.length) facilitators.forEach(f => { r += `  ▸ ${f.name_zh}: ${f.desc}\n`; });
+  else r += "  无明显促进因素\n";
+
+  r += "\n【推荐干预功能】\n";
+  selectedIFs.forEach(ifId => {
+    const ifn = INTERVENTION_FUNCTIONS.find(x=>x.id===ifId);
+    const cas = MED_AFFAIRS_CASES[ifId];
+    if(ifn) {
+      r += `  ▸ ${ifn.name_zh} (${ifn.name_en}): ${ifn.desc}\n`;
+      if(cas) r += `    场景: ${cas.scenario}\n    工具: ${cas.tools}\n`;
+    }
+  });
+
+  r += "\n【推荐 BCTs】\n";
+  const relevantGroupIds = new Set();
+  selectedIFs.forEach(ifId => { (IF_BCT_MAP[ifId]||[]).forEach(gId => relevantGroupIds.add(gId)); });
+  BCT_GROUPS.filter(g => relevantGroupIds.has(g.id)).forEach(group => {
+    r += `  [${group.name}]\n`;
+    group.bcts.forEach(bct => { r += `    ${bct.id} ${bct.name_zh} — ${bct.def}\n`; });
+  });
+
+  r += "\n═══════════════════════════════════════\n";
+  r += "本报告由「行为干预设计助手」生成\n";
+  r += "框架引用:\n";
+  r += "  - BCW: Michie, S., Atkins, L. & West, R. (2014). The Behaviour Change Wheel: A Guide to Designing Interventions. Silverback Publishing.\n";
+  r += "  - COM-B: Michie, S., van Stralen, M.M. & West, R. (2011). The behaviour change wheel: A new method for characterising and designing behaviour change interventions. Implementation Science, 6, 42.\n";
+  r += "  - BCTTv1: Michie, S. et al. (2013). The behavior change technique taxonomy (v1) of 93 hierarchically clustered techniques. Annals of Behavioral Medicine, 46(1), 81-95.\n";
+  r += "\n本工具为独立开发的学习辅助工具，与 UCL 行为改变中心无隶属关系。\n";
+  return r;
+}
+
+function generateAIPrompt() {
+  const barriers = getBarriers();
+  const selectedIFs = state.selectedIFs.length ? state.selectedIFs : getRecommendedIFs().filter(i=>i.score>0).slice(0,3).map(i=>i.id);
+
+  let p = "你是一位精通 Behaviour Change Wheel (BCW) 行为干预方案设计的实施科学专家，你擅长针对医疗场景中医生患者及家属的行为进行行为干预设计，同时你深入理解中国医药市场的环境，医疗体系，医保政策，患者就医流程和花费等，以及医学事务工作。请基于以下分析结果，提供详细的策略建议。\n\n";
+  p += `【目标人群】${state.caseInfo.target || "未指定"}\n`;
+  p += `【目标行为】${state.caseInfo.behavior || "未指定"}\n`;
+  p += `【行为情境】${state.caseInfo.context || "未指定"}\n\n`;
+
+  p += "【COM-B 诊断结果】\n";
+  COM_B.forEach(c => {
+    const v = state.ratings[c.id] || 0;
+    p += `- ${c.name_en} (${c.name_zh}): ${v > 0 ? "促进因素" : v < 0 ? "障碍" : "中性"} (${v})\n`;
+  });
+
+  p += "\n【识别的主要障碍】\n";
+  barriers.forEach(b => { p += `- ${b.name_en}: ${b.desc}\n`; });
+
+  p += "\n【已选干预功能】\n";
+  selectedIFs.forEach(ifId => {
+    const ifn = INTERVENTION_FUNCTIONS.find(x=>x.id===ifId);
+    if(ifn) p += `- ${ifn.name_en} (${ifn.name_zh})\n`;
+  });
+
+  p += "\n请提供：\n1. 针对每个障碍的具体干预策略设计\n2. 推荐的 BCTs 及其在此场景中的具体应用方式\n3. 实施计划建议（时间线、关键里程碑）\n4. 效果评估指标建议\n5. 潜在的实施障碍和应对策略\n";
+  return p;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>

@@ -19,3 +19,130 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+ACADEMIC FRAMEWORK ATTRIBUTION
+
+This software incorporates theoretical frameworks from peer-reviewed academic
+literature. The frameworks themselves are not the intellectual property of this
+software's author. Their use here constitutes academic citation in accordance
+with the licenses and permissions granted by the original authors.
+
+  1. COM-B Model & Behaviour Change Wheel (BCW)
+     Michie, S., van Stralen, M.M. & West, R. (2011).
+     The behaviour change wheel: A new method for characterising and designing
+     behaviour change interventions.
+     Implementation Science, 6, 42.
+     https://doi.org/10.1186/1748-5908-6-42
+     License: Creative Commons Attribution 2.0 (CC BY 2.0)
+     → Permits unrestricted use, distribution and reproduction in any medium,
+       including commercial use, provided the original work is properly cited.
+
+  2. BCW Book — Graphics and Tables
+     Michie, S., Atkins, L. & West, R. (2014).
+     The Behaviour Change Wheel: A Guide to Designing Interventions.
+     Silverback Publishing. ISBN: 978-1-909767-02-9
+     www.behaviourchangewheel.com
+     → The authors grant permission for any graphics, figures and tables to be
+       reproduced provided the source is properly acknowledged (blanket
+       permission stated on the official BCW website).
+
+  3. Theoretical Domains Framework (TDF)
+     Atkins, L. et al. (2017).
+     A guide to using the Theoretical Domains Framework of behaviour change to
+     investigate implementation problems.
+     Implementation Science, 12, 77.
+     https://doi.org/10.1186/s13012-017-0605-9
+     License: Creative Commons Attribution 4.0 (CC BY 4.0)
+     → Permits unrestricted use with attribution.
+
+  4. Behaviour Change Technique Taxonomy v1 (BCTTv1)
+     Michie, S. et al. (2013).
+     The behavior change technique taxonomy (v1) of 93 hierarchically clustered
+     techniques: Building an international consensus for the reporting of
+     behavior change interventions.
+     Annals of Behavioral Medicine, 46(1), 81–95.
+     https://doi.org/10.1007/s12160-013-9486-6
+     → The complete BCTTv1 taxonomy is freely available at bct-taxonomy.com.
+       Use of BCT names and definitions constitutes fair academic citation of
+       a published classification system. Scientific taxonomies and theoretical
+       frameworks are not protectable by copyright (ideas vs. expression).
+
+-------------------------------------------------------------------------------
+
+DISCLAIMER
+
+This software is an independently developed learning tool. It is not affiliated
+with, endorsed by, or in any way officially connected to the UCL Centre for
+Behaviour Change or the original framework authors.
+
+Redistributions must not represent or imply official status from UCL or the
+original authors.
+
+-------------------------------------------------------------------------------
+
+以下为上述条款的中文译文，仅供参考。如中英文存在歧义，以英文原文为准。
+
+-------------------------------------------------------------------------------
+
+MIT 许可证
+
+版权所有 (c) 2026 Lillianzww
+
+特此免费授予任何获得本软件及相关文档文件（"软件"）副本的人不受限制地处理
+本软件的权利，包括但不限于使用、复制、修改、合并、发布、分发、再许可及销售
+本软件副本的权利，以及允许获得本软件的人员这样做，但须符合以下条件：
+
+上述版权声明和本许可声明应包含在本软件的所有副本或重要部分中。
+
+本软件按"原样"提供，不附带任何明示或暗示的担保，包括但不限于适销性、特定
+用途适用性及不侵权的担保。在任何情况下，作者或版权持有人均不对因本软件或
+本软件的使用或其他交易而产生的任何索赔、损害或其他责任承担责任。
+
+-------------------------------------------------------------------------------
+
+学术框架引用声明
+
+本软件使用了来自同行评审学术文献的理论框架。上述框架本身不属于本软件作者的
+知识产权。本软件对框架的使用构成学术引用，符合原作者授予的许可证和许可条款。
+
+  1. COM-B 模型与行为改变轮（BCW）
+     Michie, S., van Stralen, M.M. & West, R. (2011).
+     Implementation Science, 6, 42.
+     https://doi.org/10.1186/1748-5908-6-42
+     许可证：知识共享署名 2.0（CC BY 2.0）
+     → 允许以任何媒介进行不受限制的使用、分发和复制，包括商业用途，
+       但须正确引用原始出处。
+
+  2. BCW 书籍——图形与表格
+     Michie, S., Atkins, L. & West, R. (2014).
+     The Behaviour Change Wheel: A Guide to Designing Interventions.
+     Silverback Publishing. ISBN: 978-1-909767-02-9
+     www.behaviourchangewheel.com
+     → 原作者明确授权复制书中任何图形、图表和表格，唯一条件是正确注明出处
+       （该授权声明载于 BCW 官方网站首页）。
+
+  3. 理论域框架（TDF）
+     Atkins, L. et al. (2017).
+     Implementation Science, 12, 77.
+     https://doi.org/10.1186/s13012-017-0605-9
+     许可证：知识共享署名 4.0（CC BY 4.0）
+     → 允许在注明出处的前提下不受限制地使用。
+
+  4. 行为改变技术分类体系第一版（BCTTv1）
+     Michie, S. et al. (2013).
+     Annals of Behavioral Medicine, 46(1), 81–95.
+     https://doi.org/10.1007/s12160-013-9486-6
+     → BCTTv1 完整分类列表已在 bct-taxonomy.com 免费公开。对 BCT 名称和
+       定义的使用构成对已发表分类体系的合理学术引用。科学分类体系和理论框架
+       本身不受版权保护（版权保护表达形式，不保护思想本身）。
+
+-------------------------------------------------------------------------------
+
+免责声明
+
+本软件为独立开发的学习辅助工具，与 UCL 行为改变中心及原框架作者无任何隶属、
+认可或官方合作关系。
+
+再分发时不得声称或暗示本软件具有 UCL 或原作者的官方背书。
