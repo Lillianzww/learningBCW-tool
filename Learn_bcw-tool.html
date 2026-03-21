@@ -191,21 +191,21 @@ const COM_B = [
     name_en: "Physical Capability", name_zh: "身体能力",
     desc: "个人执行行为所需的身体技能、力量或耐力",
     prompt: "目标人群是否具备执行该行为的身体技能和体能？",
-    tdf: ["skills", "memory"]
+    tdf: ["skills"]
   },
   {
     id: "cap_psych", domain: "Capability", sub: "Psychological",
     name_en: "Psychological Capability", name_zh: "心理能力",
     desc: "个人理解和参与必要思维过程的能力，包括知识和认知/行为技能",
     prompt: "目标人群是否具备执行该行为所需的知识和心理技能？",
-    tdf: ["knowledge", "cognitive_skills", "memory", "behavioural_regulation"]
+    tdf: ["knowledge", "skills", "memory", "behavioural_regulation"]
   },
   {
     id: "opp_phys", domain: "Opportunity", sub: "Physical",
     name_en: "Physical Opportunity", name_zh: "物理机会",
     desc: "环境中促进或阻碍行为的因素，包括时间、资源、地点、提示",
     prompt: "环境是否提供了执行该行为所需的时间、资源和物理条件？",
-    tdf: ["env_context", "resources"]
+    tdf: ["env_context"]
   },
   {
     id: "opp_social", domain: "Opportunity", sub: "Social",
@@ -232,21 +232,19 @@ const COM_B = [
 
 const TDF_DOMAINS = [
   {id:"knowledge", name_en:"Knowledge", name_zh:"知识", desc:"对某一状况或事物的认知或了解"},
-  {id:"skills", name_en:"Skills", name_zh:"技能", desc:"通过练习获得的能力或熟练程度"},
-  {id:"cognitive_skills", name_en:"Cognitive & Interpersonal Skills", name_zh:"认知与人际技能", desc:"思考、推理和人际互动的能力"},
-  {id:"memory", name_en:"Memory, Attention & Decision", name_zh:"记忆、注意力与决策", desc:"保留信息、集中注意力和做出选择的能力"},
+  {id:"skills", name_en:"Skills", name_zh:"技能", desc:"通过练习获得的能力或熟练程度，包括认知技能和人际技能"},
+  {id:"memory", name_en:"Memory, Attention & Decision Processes", name_zh:"记忆、注意力与决策过程", desc:"保留信息、集中注意力和做出选择的能力"},
   {id:"behavioural_regulation", name_en:"Behavioural Regulation", name_zh:"行为调节", desc:"管理或改变自身行为的过程"},
   {id:"social_role", name_en:"Social/Professional Role & Identity", name_zh:"社会/专业角色与认同", desc:"个人在社会和专业环境中的角色认知"},
-  {id:"beliefs_cap", name_en:"Beliefs about Capabilities", name_zh:"能力信念", desc:"对自身执行行为能力的信念"},
+  {id:"beliefs_cap", name_en:"Beliefs about Capabilities", name_zh:"能力信念", desc:"对自身执行行为能力的信念（含自我效能）"},
+  {id:"optimism", name_en:"Optimism", name_zh:"乐观", desc:"对结果的积极预期和信心"},
   {id:"beliefs_conseq", name_en:"Beliefs about Consequences", name_zh:"后果信念", desc:"对行为结果的预期和评价"},
   {id:"intentions", name_en:"Intentions", name_zh:"意图", desc:"做出行为改变的有意识决定"},
   {id:"goals", name_en:"Goals", name_zh:"目标", desc:"个人设定的行为目标和优先级"},
-  {id:"optimism", name_en:"Optimism", name_zh:"乐观", desc:"对结果的积极预期"},
-  {id:"reinforcement", name_en:"Reinforcement", name_zh:"强化", desc:"增加行为发生概率的奖励或惩罚"},
+  {id:"reinforcement", name_en:"Reinforcement", name_zh:"强化", desc:"增加或减少行为发生概率的奖励、惩罚或后果"},
   {id:"emotion", name_en:"Emotion", name_zh:"情绪", desc:"影响行为的情绪反应和情感状态"},
-  {id:"env_context", name_en:"Environmental Context & Resources", name_zh:"环境与资源", desc:"影响行为的物理环境和可用资源"},
-  {id:"resources", name_en:"Resources", name_zh:"资源", desc:"执行行为所需的物质和时间资源"},
-  {id:"social_influences", name_en:"Social Influences", name_zh:"社会影响", desc:"来自他人的压力、支持或规范"}
+  {id:"env_context", name_en:"Environmental Context & Resources", name_zh:"环境背景与资源", desc:"影响行为的物理环境、组织环境和可用资源（含时间、资金、设备）"},
+  {id:"social_influences", name_en:"Social Influences", name_zh:"社会影响", desc:"来自他人的人际压力、社会规范、群体认同和支持"}
 ];
 
 const INTERVENTION_FUNCTIONS = [

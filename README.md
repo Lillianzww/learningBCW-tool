@@ -4,7 +4,7 @@
 
 ## 点击下载使用
 
-👉 **[点击直接使用工具](https://github.com/Lillianzww/learningBCW-tool/blob/main/bcw-tool.html)**
+👉 **[点击直接使用工具](https://lillianzww.github.io/learningBCW-tool/Learn_bcw-tool.html)**
 
 ## 功能特点
 
@@ -52,13 +52,6 @@ Step 7  报告导出  →  生成结构化报告 + AI 分析提示词
 **微信公众号：Care与你同行**
 
 公众号内有工具使用教程及 BCW 框架在医学事务中的应用解读。
-微信公众号：Care与你同行
-欢迎扫码关注公众号：
-
-![70fe7c24cbe945afc7d33d32a961149](https://github.com/user-attachments/assets/860b65bc-e648-4954-b4cd-a7331a288472)
-
-
-
 
 ## 学术引用
 
