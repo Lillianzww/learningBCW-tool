@@ -4,7 +4,7 @@
 
 ## 点击下载使用
 
-👉 **[点击直接使用工具](https://lillianzww.github.io/learningBCW-tool/bcw-tool.html)**
+👉 **[点击直接使用工具](https://github.com/Lillianzww/learningBCW-tool/blob/main/bcw-tool.html)**
 
 ## 功能特点
 
